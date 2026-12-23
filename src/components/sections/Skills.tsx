@@ -1,22 +1,26 @@
 import { motion } from 'framer-motion';
 import { SKILL_GROUPS } from '../../data/skills';
 import { SectionHeading } from '../ui/SectionHeading';
+import { SkillOrbitCube } from '../ui/SkillOrbitCube';
 
 export function Skills() {
   return (
     <section id="skills" className="section section--alt">
       <div className="container">
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.18 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
         >
-          <SectionHeading
-            eyebrow="Technology"
-            title="Tools I build and ship with."
-            description="Grouped by layer rather than proficiency bars—champagne highlights mark primary daily tools."
-          />
+          <div className="skills-header-row">
+            <SectionHeading
+              eyebrow="Technology"
+              title="Tools I build and ship with."
+              description="Grouped by layer rather than proficiency bars—champagne highlights mark primary daily tools."
+            />
+            <SkillOrbitCube />
+          </div>
 
           <div className="skills-grid">
             {SKILL_GROUPS.map((group) => (

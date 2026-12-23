@@ -1,9 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
-function prefersReducedMotion(): boolean {
-  if (typeof window === 'undefined' || !window.matchMedia) return false;
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function Css3DFallback() {
+  return (
+    <div className="css3d-stage" aria-hidden="true">
+      <div className="css3d-scene">
+        <div className="css3d-ring css3d-ring--outer">
+          <span className="css3d-node css3d-node--sage" />
+        </div>
+        <div className="css3d-ring css3d-ring--mid">
+          <span className="css3d-node css3d-node--champagne" />
+        </div>
+        <div className="css3d-ring css3d-ring--inner" />
+        <div className="css3d-cube">
+          <span className="css3d-face css3d-face--front" />
+          <span className="css3d-face css3d-face--back" />
+          <span className="css3d-face css3d-face--left" />
+          <span className="css3d-face css3d-face--right" />
+          <span className="css3d-face css3d-face--top" />
+          <span className="css3d-face css3d-face--bottom" />
+        </div>
+        <div className="css3d-core" />
+      </div>
+    </div>
+  );
 }
 
 export function HeroSculpture() {
@@ -14,7 +34,6 @@ export function HeroSculpture() {
     const container = containerRef.current;
     if (!container) return;
 
-    const reduced = prefersReducedMotion();
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
@@ -27,106 +46,163 @@ export function HeroSculpture() {
       return;
     }
 
-    const width = container.clientWidth || 380;
-    const height = container.clientHeight || 380;
+    const getSize = () => ({
+      w: Math.max(container.clientWidth || 400, 260),
+      h: Math.max(container.clientHeight || 400, 260),
+    });
+
+    const { w: initW, h: initH } = getSize();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(width, height);
+    renderer.setSize(initW, initH);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    renderer.toneMappingExposure = 1.35;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
-    camera.position.set(0, 0.15, 6.1);
+    const camera = new THREE.PerspectiveCamera(40, initW / initH, 0.1, 100);
+    camera.position.set(0, 0.2, 6.2);
 
-    // Subtle Obsidian × Champagne studio lighting
-    const ambient = new THREE.AmbientLight(0xf1f0eb, 0.55);
-    const keyLight = new THREE.DirectionalLight(0xd4ad7c, 2.3);
-    keyLight.position.set(4, 3.5, 4);
-    const rimLight = new THREE.DirectionalLight(0xa4b5a0, 0.9);
-    rimLight.position.set(-4, -2, -2);
-    const warmFill = new THREE.PointLight(0xc49a65, 2.4, 14);
-    warmFill.position.set(0, 0, 2.4);
-    scene.add(ambient, keyLight, rimLight, warmFill);
+    // Rich Obsidian × Champagne three-point studio lighting
+    const hemi = new THREE.HemisphereLight(0xf1f0eb, 0x1a1714, 1.15);
+    const keyLight = new THREE.DirectionalLight(0xe5c18f, 4.2);
+    keyLight.position.set(4.5, 4, 5);
+    const rimLight = new THREE.DirectionalLight(0xa4b5a0, 2.2);
+    rimLight.position.set(-4.5, -2.5, -2.5);
+    const coreGlow = new THREE.PointLight(0xd4ad7c, 6.5, 10);
+    coreGlow.position.set(0, 0, 1.5);
+    scene.add(hemi, keyLight, rimLight, coreGlow);
 
     const assembly = new THREE.Group();
     scene.add(assembly);
 
-    // 1. Inner faceted obsidian icosahedron
-    const coreGeo = new THREE.IcosahedronGeometry(1.18, 0);
-    const coreMat = new THREE.MeshStandardMaterial({
-      color: 0x15181a,
-      metalness: 0.78,
-      roughness: 0.28,
+    // 1. Inner glowing champagne octahedron diamond
+    const innerGeo = new THREE.OctahedronGeometry(0.62, 0);
+    const innerMat = new THREE.MeshStandardMaterial({
+      color: 0xd4ad7c,
+      emissive: 0xc49a65,
+      emissiveIntensity: 0.55,
+      metalness: 0.92,
+      roughness: 0.16,
       flatShading: true,
     });
-    const core = new THREE.Mesh(coreGeo, coreMat);
-    assembly.add(core);
+    const innerDiamond = new THREE.Mesh(innerGeo, innerMat);
+    assembly.add(innerDiamond);
 
-    // 2. Champagne wireframe cage around core
-    const edgeGeo = new THREE.EdgesGeometry(coreGeo);
-    const edgeMat = new THREE.LineBasicMaterial({
-      color: 0xc49a65,
+    // 2. Faceted dark-titanium icosahedron shell
+    const shellGeo = new THREE.IcosahedronGeometry(1.16, 0);
+    const shellMat = new THREE.MeshStandardMaterial({
+      color: 0x24282b,
+      metalness: 0.86,
+      roughness: 0.26,
       transparent: true,
-      opacity: 0.75,
+      opacity: 0.56,
+      flatShading: true,
     });
-    const cage = new THREE.LineSegments(edgeGeo, edgeMat);
-    cage.scale.setScalar(1.03);
-    assembly.add(cage);
+    const shell = new THREE.Mesh(shellGeo, shellMat);
+    assembly.add(shell);
 
-    // 3. Nested titanium octahedron accent inside slight offset shell
-    const outerPolyGeo = new THREE.OctahedronGeometry(1.62, 0);
-    const outerEdgeGeo = new THREE.EdgesGeometry(outerPolyGeo);
-    const outerEdgeMat = new THREE.LineBasicMaterial({
-      color: 0x5d6462,
+    // 3. Crisp bright champagne wireframe around icosahedron
+    const shellEdgeGeo = new THREE.EdgesGeometry(shellGeo);
+    const shellEdgeMat = new THREE.LineBasicMaterial({
+      color: 0xd4ad7c,
       transparent: true,
-      opacity: 0.45,
+      opacity: 0.92,
     });
-    const outerCage = new THREE.LineSegments(outerEdgeGeo, outerEdgeMat);
-    outerCage.rotation.set(0.35, 0.7, 0.2);
-    assembly.add(outerCage);
+    const shellCage = new THREE.LineSegments(shellEdgeGeo, shellEdgeMat);
+    shellCage.scale.setScalar(1.02);
+    assembly.add(shellCage);
 
-    // 4. Primary champagne orbital ring
-    const ring1Geo = new THREE.TorusGeometry(2.05, 0.016, 16, 128);
+    // 4. Primary brushed-champagne gyroscope ring
+    const ring1Geo = new THREE.TorusGeometry(1.78, 0.032, 20, 128);
     const ring1Mat = new THREE.MeshStandardMaterial({
-      color: 0xc49a65,
-      metalness: 0.9,
-      roughness: 0.24,
+      color: 0xd4ad7c,
+      metalness: 0.95,
+      roughness: 0.18,
+      emissive: 0x6b4f2b,
+      emissiveIntensity: 0.28,
     });
     const ring1 = new THREE.Mesh(ring1Geo, ring1Mat);
-    ring1.rotation.set(Math.PI * 0.38, 0.22, 0.1);
+    ring1.rotation.set(Math.PI * 0.36, 0.25, 0.1);
     assembly.add(ring1);
 
-    // 5. Secondary graphite orbital ring
-    const ring2Geo = new THREE.TorusGeometry(2.38, 0.01, 16, 128);
+    // 5. Calibrated tick marks around primary ring (horology detail)
+    const ticksGroup = new THREE.Group();
+    const tickGeo = new THREE.BoxGeometry(0.018, 0.11, 0.018);
+    const tickMat = new THREE.MeshStandardMaterial({
+      color: 0xe5c18f,
+      metalness: 0.9,
+      roughness: 0.2,
+    });
+    for (let i = 0; i < 24; i++) {
+      const angle = (i / 24) * Math.PI * 2;
+      const tick = new THREE.Mesh(tickGeo, tickMat);
+      const r = 1.94;
+      tick.position.set(Math.cos(angle) * r, Math.sin(angle) * r, 0);
+      tick.rotation.z = angle + Math.PI / 2;
+      tick.scale.y = i % 6 === 0 ? 1.55 : 0.85;
+      ticksGroup.add(tick);
+    }
+    ring1.add(ticksGroup);
+
+    // 6. Secondary intersecting titanium ring
+    const ring2Geo = new THREE.TorusGeometry(2.14, 0.02, 18, 128);
     const ring2Mat = new THREE.MeshStandardMaterial({
-      color: 0x4b5150,
-      metalness: 0.75,
-      roughness: 0.4,
+      color: 0x9aa09d,
+      metalness: 0.92,
+      roughness: 0.22,
     });
     const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
-    ring2.rotation.set(-Math.PI * 0.34, 0.45, -0.2);
+    ring2.rotation.set(-Math.PI * 0.33, 0.42, -0.18);
     assembly.add(ring2);
 
-    // 6. Quiet sage orbital node on ring1
-    const nodeGeo = new THREE.SphereGeometry(0.065, 24, 24);
-    const nodeMat = new THREE.MeshStandardMaterial({
+    // 7. Tertiary fine champagne equatorial ring
+    const ring3Geo = new THREE.TorusGeometry(2.38, 0.012, 14, 128);
+    const ring3Mat = new THREE.MeshStandardMaterial({
+      color: 0xc49a65,
+      metalness: 0.9,
+      roughness: 0.26,
+      transparent: true,
+      opacity: 0.65,
+    });
+    const ring3 = new THREE.Mesh(ring3Geo, ring3Mat);
+    ring3.rotation.set(Math.PI * 0.48, -0.2, 0.3);
+    assembly.add(ring3);
+
+    // 8. Orbiting satellite nodes (sage + champagne)
+    const nodeGeo = new THREE.SphereGeometry(0.085, 24, 24);
+    const sageMat = new THREE.MeshStandardMaterial({
       color: 0xa4b5a0,
       emissive: 0xa4b5a0,
-      emissiveIntensity: 0.35,
-      roughness: 0.3,
+      emissiveIntensity: 0.85,
+      roughness: 0.2,
     });
-    const sageNode = new THREE.Mesh(nodeGeo, nodeMat);
-    sageNode.position.set(2.05, 0, 0);
-    ring1.add(sageNode);
+    const goldMat = new THREE.MeshStandardMaterial({
+      color: 0xf0d2a5,
+      emissive: 0xc49a65,
+      emissiveIntensity: 0.75,
+      roughness: 0.15,
+    });
+    const nodeSage = new THREE.Mesh(nodeGeo, sageMat);
+    nodeSage.position.set(1.78, 0, 0);
+    ring1.add(nodeSage);
 
-    // 7. Restrained champagne dust points
-    const particleCount = 46;
-    const positions = new Float32Array(particleCount * 3);
-    for (let i = 0; i < particleCount; i++) {
-      const r = 2.1 + Math.random() * 1.15;
+    const nodeGold = new THREE.Mesh(nodeGeo, goldMat);
+    nodeGold.scale.setScalar(0.8);
+    nodeGold.position.set(-2.14, 0, 0);
+    ring2.add(nodeGold);
+
+    const nodeSmall = new THREE.Mesh(nodeGeo, goldMat);
+    nodeSmall.scale.setScalar(0.55);
+    nodeSmall.position.set(0, 2.38, 0);
+    ring3.add(nodeSmall);
+
+    // 9. Orbiting warm champagne particle constellation
+    const count = 90;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const r = 1.9 + Math.random() * 1.35;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
       positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
@@ -136,91 +212,121 @@ export function HeroSculpture() {
     const ptsGeo = new THREE.BufferGeometry();
     ptsGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     const ptsMat = new THREE.PointsMaterial({
-      color: 0xd4ad7c,
-      size: 0.032,
+      color: 0xe5c18f,
+      size: 0.042,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.78,
     });
-    const points = new THREE.Points(ptsGeo, ptsMat);
-    assembly.add(points);
+    const particles = new THREE.Points(ptsGeo, ptsMat);
+    assembly.add(particles);
 
-    // Pointer tilt interaction
+    // Drag-to-orbit + smooth pointer tilt
+    const drag = { active: false, lastX: 0, lastY: 0, rotX: 0, rotY: 0, velX: 0, velY: 0 };
     const pointer = { x: 0, y: 0 };
-    const handlePointerMove = (e: PointerEvent) => {
-      if (e.pointerType === 'touch') return;
-      const rect = container.getBoundingClientRect();
-      pointer.x = ((e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5) * 2;
-      pointer.y = ((e.clientY - rect.top) / Math.max(rect.height, 1) - 0.5) * 2;
-    };
-    const handlePointerLeave = () => {
-      pointer.x = 0;
-      pointer.y = 0;
-    };
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    container.addEventListener('pointerleave', handlePointerLeave);
 
-    const handleResize = () => {
-      const w = container.clientWidth;
-      const h = container.clientHeight;
-      if (!w || !h) return;
+    const onDown = (e: PointerEvent) => {
+      drag.active = true;
+      drag.lastX = e.clientX;
+      drag.lastY = e.clientY;
+      container.style.cursor = 'grabbing';
+    };
+    const onMove = (e: PointerEvent) => {
+      if (drag.active) {
+        const dx = e.clientX - drag.lastX;
+        const dy = e.clientY - drag.lastY;
+        drag.lastX = e.clientX;
+        drag.lastY = e.clientY;
+        drag.velY = dx * 0.008;
+        drag.velX = dy * 0.008;
+        drag.rotY += drag.velY;
+        drag.rotX += drag.velX;
+        return;
+      }
+      if (e.pointerType !== 'touch') {
+        const rect = container.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5) * 2;
+        pointer.y = ((e.clientY - rect.top) / Math.max(rect.height, 1) - 0.5) * 2;
+      }
+    };
+    const onUp = () => {
+      drag.active = false;
+      container.style.cursor = 'grab';
+    };
+
+    container.style.cursor = 'grab';
+    container.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerup', onUp);
+
+    const onResize = () => {
+      const { w, h } = getSize();
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
-    window.addEventListener('resize', handleResize);
+    const ro = new ResizeObserver(onResize);
+    ro.observe(container);
 
-    // Render loop (single frame if reduced motion)
     let frameId = 0;
-    const clock = new THREE.Clock();
+    const start = performance.now();
 
-    const draw = () => {
-      const t = clock.getElapsedTime();
-      if (!reduced) {
-        core.rotation.y = t * 0.22;
-        core.rotation.x = t * 0.12;
-        cage.rotation.copy(core.rotation);
-        outerCage.rotation.y = -t * 0.14;
-        outerCage.rotation.z = t * 0.08;
-        ring1.rotation.z = t * 0.18;
-        ring2.rotation.z = -t * 0.11;
-        points.rotation.y = t * 0.05;
+    const animate = (now: number) => {
+      const t = (now - start) * 0.001;
 
-        assembly.rotation.y += (pointer.x * 0.34 - assembly.rotation.y) * 0.05;
-        assembly.rotation.x += (pointer.y * 0.22 - assembly.rotation.x) * 0.05;
-      } else {
-        assembly.rotation.set(0.24, 0.45, 0);
+      innerDiamond.rotation.y = -t * 0.65;
+      innerDiamond.rotation.x = t * 0.4;
+      shell.rotation.y = t * 0.28;
+      shell.rotation.x = t * 0.16;
+      shellCage.rotation.copy(shell.rotation);
+
+      ring1.rotation.z = t * 0.32;
+      ring1.rotation.x = Math.PI * 0.36 + Math.sin(t * 0.35) * 0.14;
+      ring2.rotation.z = -t * 0.24;
+      ring2.rotation.y = 0.42 + Math.cos(t * 0.28) * 0.12;
+      ring3.rotation.z = t * 0.18;
+      particles.rotation.y = t * 0.09;
+
+      // Apply gentle momentum when not dragging
+      if (!drag.active) {
+        drag.velX *= 0.94;
+        drag.velY *= 0.94;
+        drag.rotX += drag.velX;
+        drag.rotY += drag.velY;
       }
-      renderer.render(scene, camera);
-    };
 
-    if (reduced) {
-      draw();
-    } else {
-      const animate = () => {
-        draw();
-        frameId = window.requestAnimationFrame(animate);
-      };
+      const targetX = drag.rotX + pointer.y * 0.28;
+      const targetY = drag.rotY + pointer.x * 0.38;
+      assembly.rotation.x += (targetX - assembly.rotation.x) * 0.08;
+      assembly.rotation.y += (targetY - assembly.rotation.y) * 0.08;
+
+      renderer.render(scene, camera);
       frameId = window.requestAnimationFrame(animate);
-    }
+    };
+    frameId = window.requestAnimationFrame(animate);
 
     return () => {
       window.cancelAnimationFrame(frameId);
-      window.removeEventListener('pointermove', handlePointerMove);
-      container.removeEventListener('pointerleave', handlePointerLeave);
-      window.removeEventListener('resize', handleResize);
-      coreGeo.dispose();
-      coreMat.dispose();
-      edgeGeo.dispose();
-      edgeMat.dispose();
-      outerPolyGeo.dispose();
-      outerEdgeGeo.dispose();
-      outerEdgeMat.dispose();
+      ro.disconnect();
+      container.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      innerGeo.dispose();
+      innerMat.dispose();
+      shellGeo.dispose();
+      shellMat.dispose();
+      shellEdgeGeo.dispose();
+      shellEdgeMat.dispose();
       ring1Geo.dispose();
       ring1Mat.dispose();
+      tickGeo.dispose();
+      tickMat.dispose();
       ring2Geo.dispose();
       ring2Mat.dispose();
+      ring3Geo.dispose();
+      ring3Mat.dispose();
       nodeGeo.dispose();
-      nodeMat.dispose();
+      sageMat.dispose();
+      goldMat.dispose();
       ptsGeo.dispose();
       ptsMat.dispose();
       renderer.dispose();
@@ -228,43 +334,10 @@ export function HeroSculpture() {
   }, []);
 
   return (
-    <div className="sculpture-frame" aria-hidden="true">
-      {fallback ? (
-        <div className="sculpture-fallback">
-          <svg viewBox="0 0 220 220" width="220" height="220" fill="none">
-            <ellipse
-              cx="110"
-              cy="110"
-              rx="86"
-              ry="34"
-              transform="rotate(-24 110 110)"
-              stroke="#C49A65"
-              strokeWidth="1.2"
-              opacity="0.7"
-            />
-            <ellipse
-              cx="110"
-              cy="110"
-              rx="96"
-              ry="38"
-              transform="rotate(32 110 110)"
-              stroke="#3A3F3F"
-              strokeWidth="1"
-            />
-            <polygon
-              points="110,48 160,82 146,144 74,144 60,82"
-              fill="#171A1C"
-              stroke="#C49A65"
-              strokeWidth="1.2"
-            />
-            <circle cx="186" cy="78" r="4" fill="#A4B5A0" />
-          </svg>
-        </div>
-      ) : (
-        <div ref={containerRef} className="sculpture-canvas" />
-      )}
+    <div className="sculpture-frame">
+      {fallback ? <Css3DFallback /> : <div ref={containerRef} className="sculpture-canvas" />}
       <div className="sculpture-caption">
-        <span>Interactive · WebGL</span>
+        <span>Drag to rotate · Interactive 3D</span>
         <span>Obsidian × Champagne</span>
       </div>
     </div>

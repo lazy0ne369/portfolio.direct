@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import type { Project } from './data/projects';
 import { Navbar, NAV_ITEMS } from './components/layout/Navbar';
+import { ScrollProgress } from './components/ui/ScrollProgress';
 import { MobileMenu } from './components/layout/MobileMenu';
 import { Footer } from './components/layout/Footer';
 import { Hero } from './components/sections/Hero';
@@ -49,6 +50,7 @@ export default function App() {
         onOpenResumes={() => setResumeOpen(true)}
         onOpenMobile={() => setMobileOpen(true)}
       />
+      <ScrollProgress />
 
       <MobileMenu
         open={mobileOpen}

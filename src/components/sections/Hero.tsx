@@ -1,4 +1,5 @@
-import { motion } from 'framer-motion';
+import { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowDownRight, FileText, Mail } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from '../ui/BrandIcons';
 import { PROFILE } from '../../data/profile';
@@ -11,10 +12,22 @@ interface HeroProps {
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function Hero({ onOpenResumes }: HeroProps) {
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+
+  // Scroll-linked 3D parallax depth
+  const visualY = useTransform(scrollYProgress, [0, 1], [0, 68]);
+  const visualRotate = useTransform(scrollYProgress, [0, 1], [0, 12]);
+  const visualScale = useTransform(scrollYProgress, [0, 1], [1, 0.92]);
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, -24]);
+
   return (
-    <section id="top" className="hero">
+    <section id="top" ref={heroRef} className="hero">
       <div className="container hero__grid">
-        <div className="hero__content">
+        <motion.div className="hero__content" style={{ y: contentY }}>
           <motion.div
             className="hero__status-row"
             initial={{ opacity: 0, y: 12 }}
@@ -32,18 +45,18 @@ export function Hero({ onOpenResumes }: HeroProps) {
 
           <motion.h1
             className="hero__title"
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.08, ease: EASE }}
+            transition={{ duration: 0.65, delay: 0.06, ease: EASE }}
           >
             Engineering <span className="hero__accent">resilient</span> systems &amp; applied AI.
           </motion.h1>
 
           <motion.p
             className="hero__subtitle"
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.16, ease: EASE }}
+            transition={{ duration: 0.6, delay: 0.14, ease: EASE }}
           >
             {PROFILE.heroLead}
           </motion.p>
@@ -52,7 +65,7 @@ export function Hero({ onOpenResumes }: HeroProps) {
             className="hero__actions"
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.24, ease: EASE }}
+            transition={{ duration: 0.55, delay: 0.22, ease: EASE }}
           >
             <a href="#projects" className="btn btn--primary">
               Selected Work
@@ -68,7 +81,7 @@ export function Hero({ onOpenResumes }: HeroProps) {
             className="hero__meta"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.34, ease: EASE }}
+            transition={{ duration: 0.6, delay: 0.32, ease: EASE }}
           >
             <a href={PROFILE.github} target="_blank" rel="noreferrer" className="hero__social-link">
               <GithubIcon size={14} />
@@ -83,13 +96,14 @@ export function Hero({ onOpenResumes }: HeroProps) {
               <span>{PROFILE.email}</span>
             </a>
           </motion.div>
-        </div>
+        </motion.div>
 
         <motion.div
           className="hero__visual"
-          initial={{ opacity: 0, scale: 0.96 }}
+          style={{ y: visualY, rotate: visualRotate, scale: visualScale }}
+          initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.75, delay: 0.14, ease: EASE }}
+          transition={{ duration: 0.75, delay: 0.12, ease: EASE }}
         >
           <HeroSculpture />
         </motion.div>

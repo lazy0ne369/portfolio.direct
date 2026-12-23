@@ -14,9 +14,7 @@ export function ProjectCard({ project, onSelect }: ProjectCardProps) {
 
   const handleMouseMove = (e: MouseEvent<HTMLElement>) => {
     const el = cardRef.current;
-    if (!el) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (window.innerWidth < 768) return;
+    if (!el || window.innerWidth < 768) return;
 
     const rect = el.getBoundingClientRect();
     const x = e.clientX - rect.left;
@@ -24,12 +22,12 @@ export function ProjectCard({ project, onSelect }: ProjectCardProps) {
     const px = x / rect.width;
     const py = y / rect.height;
 
-    const rotateY = (px - 0.5) * 4.5;
-    const rotateX = (0.5 - py) * 4.5;
+    const rotateY = (px - 0.5) * 11;
+    const rotateX = (0.5 - py) * 11;
 
     el.style.setProperty('--spot-x', `${x}px`);
     el.style.setProperty('--spot-y', `${y}px`);
-    el.style.transform = `perspective(950px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+    el.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-6px)`;
   };
 
   const handleMouseLeave = () => {
@@ -45,7 +43,7 @@ export function ProjectCard({ project, onSelect }: ProjectCardProps) {
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
     >
-      <div className="project-card__head">
+      <div className="project-card__head project-card__depth-lg">
         <div>
           <div className="project-card__meta">
             <span className="project-card__index">{project.index}</span>
@@ -60,10 +58,10 @@ export function ProjectCard({ project, onSelect }: ProjectCardProps) {
         </div>
       </div>
 
-      <p className="project-card__summary">{project.summary}</p>
+      <p className="project-card__summary project-card__depth-sm">{project.summary}</p>
 
       {project.metrics.length > 0 ? (
-        <div className="project-card__metrics">
+        <div className="project-card__metrics project-card__depth-sm">
           {project.metrics.map((m) => (
             <div key={m.label} className="metric-chip">
               <span className="metric-chip__value">{m.value}</span>
@@ -73,7 +71,7 @@ export function ProjectCard({ project, onSelect }: ProjectCardProps) {
         </div>
       ) : null}
 
-      <div className="project-card__tags">
+      <div className="project-card__tags project-card__depth-sm">
         {project.stack.slice(0, 5).map((item) => (
           <span key={item} className="badge">
             {item}
@@ -84,7 +82,7 @@ export function ProjectCard({ project, onSelect }: ProjectCardProps) {
         ) : null}
       </div>
 
-      <div className="project-card__foot">
+      <div className="project-card__foot project-card__depth-sm">
         <div className="project-card__links">
           {project.github ? (
             <a
