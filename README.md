@@ -16,3 +16,7 @@ npm run dev
 npm run build
 npm run preview
 ```
+
+## License
+Released under the [MIT License](LICENSE).
+
