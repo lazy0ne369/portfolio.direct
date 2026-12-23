@@ -15,7 +15,7 @@ export const PROFILE = {
   email: 'sohankumarsahu369@gmail.com',
   github: 'https://github.com/lazy0ne369',
   linkedin: 'https://linkedin.com/in/sohan-kumar-sahu',
-  portfolio: 'https://portfolio-adv-one.vercel.app/',
+  portfolio: 'https://portfoliodirect-urq5mwmi8-lazes-projects.vercel.app/',
   degree: 'B.Tech, Computer Science & Engineering (AI & ML)',
   university: 'KL University, Vijayawada',
   cgpa: '9.35 / 10',
