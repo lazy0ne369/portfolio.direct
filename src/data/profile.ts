@@ -10,7 +10,7 @@ export const PROFILE = {
   availability: 'Open to opportunities',
   roleLine: 'Software & AI/ML Engineer · B.Tech CSE (AI & ML)',
   heroLead:
-    'I build evidence-grounded RAG pipelines, fault-tolerant Java microservices, serverless AWS infrastructure, and clean full-stack web applications.',
+    'Turning caffeine, curiosity, and mildly unreasonable deadlines into software that actually behaves in production.',
   phone: '+91-8249885569',
   email: 'sohankumarsahu369@gmail.com',
   github: 'https://github.com/lazy0ne369',

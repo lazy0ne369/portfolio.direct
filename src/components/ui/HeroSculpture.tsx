@@ -334,12 +334,8 @@ export function HeroSculpture() {
   }, []);
 
   return (
-    <div className="sculpture-frame">
+    <div className="sculpture-frame" title="Drag to rotate">
       {fallback ? <Css3DFallback /> : <div ref={containerRef} className="sculpture-canvas" />}
-      <div className="sculpture-caption">
-        <span>Drag to rotate · Interactive 3D</span>
-        <span>Obsidian × Champagne</span>
-      </div>
     </div>
   );
 }
