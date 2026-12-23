@@ -833,6 +833,10 @@
   gap: 12px;
 }
 
+.skill-group:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .skill-group__title {
   font-family: var(--font-mono);
   font-size: 11.5px;

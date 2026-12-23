@@ -26,14 +26,6 @@ export interface Project {
   extraLinks?: ProjectLink[];
 }
 
-export interface ArchivedProject {
-  id: string;
-  title: string;
-  context: string;
-  stack: string;
-  description: string;
-}
-
 export const PROJECT_CATEGORIES: ProjectCategory[] = [
   'All',
   'AI/ML',
@@ -248,39 +240,86 @@ export const PROJECTS: Project[] = [
       { value: 'Offline-first', label: 'Field UX goal' },
     ],
   },
-];
-
-export const ARCHIVED_PROJECTS: ArchivedProject[] = [
   {
     id: 'helios',
-    title: 'HELIOS — Solar Flare Forecasting Model',
-    context: 'ISRO Bharatiya Antariksh Hackathon 2026',
-    stack: 'PyTorch · Flask',
-    description:
-      'CNN + Transformer architecture with a custom Neupert Cross-Attention module and Monte Carlo Dropout uncertainty estimation using Aditya-L1 satellite data.',
+    index: '10',
+    title: 'HELIOS',
+    tagline: 'Solar Flare Forecasting Model · ISRO Bharatiya Antariksh 2026',
+    categories: ['AI/ML'],
+    status: 'Completed',
+    summary:
+      'Deep learning forecasting pipeline pairing a CNN + Transformer backbone with a custom Neupert Cross-Attention module on Aditya-L1 satellite data.',
+    highlights: [
+      'Built a CNN + Transformer model featuring a custom Neupert Cross-Attention module to forecast solar flare risk from ISRO Aditya-L1 satellite data.',
+      'Integrated Monte Carlo Dropout uncertainty estimation inside an end-to-end Flask inference pipeline.',
+      'Developed for the ISRO Bharatiya Antariksh Hackathon 2026.',
+    ],
+    stack: ['PyTorch', 'Flask', 'CNN + Transformer', 'Monte Carlo Dropout'],
+    metrics: [
+      { value: 'Aditya-L1', label: 'Satellite data' },
+      { value: 'MC Dropout', label: 'Uncertainty est.' },
+      { value: 'ISRO 2026', label: 'Hackathon' },
+    ],
   },
   {
     id: 'taskflow',
-    title: 'Enterprise TaskFlow — Microservices Platform',
-    context: 'Superseded by PayVault',
-    stack: 'Java · Spring Boot · PostgreSQL · Kafka · Redis · Docker',
-    description:
-      'Microservices design featuring JWT authentication, REST APIs, automated testing, GitHub Actions CI/CD, and Spring Boot Actuator observability.',
+    index: '11',
+    title: 'Enterprise TaskFlow',
+    tagline: 'Microservices Task & Workflow Platform',
+    categories: ['Backend', 'Cloud'],
+    status: 'Completed',
+    summary:
+      'Event-driven Java microservices architecture with JWT authentication, Kafka/Redis infrastructure, GitHub Actions CI/CD, and Spring Boot Actuator observability.',
+    highlights: [
+      'Designed a microservices architecture using Java, Spring Boot, PostgreSQL, Kafka, Redis, and Docker.',
+      'Implemented JWT authentication, REST APIs, automated testing, and CI/CD pipelines via GitHub Actions.',
+      'Added service health and observability endpoints with Spring Boot Actuator.',
+    ],
+    stack: ['Java', 'Spring Boot', 'PostgreSQL', 'Kafka', 'Redis', 'Docker', 'GitHub Actions'],
+    metrics: [
+      { value: 'CI / CD', label: 'GitHub Actions' },
+      { value: 'Kafka + Redis', label: 'Messaging / cache' },
+      { value: 'Actuator', label: 'Observability' },
+    ],
   },
   {
-    id: 'yorisoi',
-    title: 'Yorisoi AI — Multi-Agent Eldercare Platform',
-    context: 'FarAway Hackathon, Round 2 · 4-person team',
-    stack: 'Next.js · TypeScript · Groq · Gemini · PostgreSQL',
-    description:
-      '4-agent LLM workflow (health, safety, care coordination, orchestrator) with role-secured dashboards and real-time updates.',
+    id: 'yorisoi-ai',
+    index: '12',
+    title: 'Yorisoi AI',
+    tagline: 'Multi-Agent Eldercare Platform · FarAway Hackathon Round 2',
+    categories: ['AI/ML', 'Full-Stack'],
+    status: 'Completed',
+    summary:
+      '4-agent LLM workflow coordinating health, safety, care, and orchestration with role-secured dashboards and real-time updates.',
+    highlights: [
+      'Built a 4-agent LLM orchestration workflow covering health monitoring, safety checks, care coordination, and central routing.',
+      'Shipped role-secured dashboards with real-time updates powered by Next.js, TypeScript, Groq, Gemini, and PostgreSQL.',
+      'Collaborated in a 4-person team from concept to working demo, advancing to FarAway Hackathon Round 2.',
+    ],
+    stack: ['Next.js', 'TypeScript', 'Groq', 'Gemini API', 'PostgreSQL'],
+    metrics: [
+      { value: '4 Agents', label: 'LLM workflow' },
+      { value: 'Round 2', label: 'FarAway Hackathon' },
+      { value: '4-Person', label: 'Team build' },
+    ],
   },
   {
     id: 'void',
-    title: 'VOID — Real-Time Communication Platform',
-    context: 'Event-driven web app',
-    stack: 'React · Socket.io · WebRTC',
-    description:
-      'Privacy-first anonymous messaging, peer-to-peer voice chat, and zero-persistence rooms using low-latency event-driven design.',
+    index: '13',
+    title: 'VOID',
+    tagline: 'Privacy-First Real-Time Communication Platform',
+    categories: ['Web', 'Full-Stack'],
+    status: 'Completed',
+    summary:
+      'Event-driven communication app offering anonymous messaging, peer-to-peer WebRTC voice chat, and zero-persistence ephemeral rooms.',
+    highlights: [
+      'Built a privacy-first chat platform with anonymous messaging, peer-to-peer voice chat, and zero-persistence rooms.',
+      'Engineered an event-driven real-time architecture using React, Socket.io, and WebRTC.',
+    ],
+    stack: ['React', 'Socket.io', 'WebRTC'],
+    metrics: [
+      { value: 'P2P Voice', label: 'WebRTC media' },
+      { value: 'Zero-Store', label: 'Ephemeral rooms' },
+    ],
   },
 ];

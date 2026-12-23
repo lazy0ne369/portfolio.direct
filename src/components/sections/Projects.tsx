@@ -1,8 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, ChevronUp } from 'lucide-react';
 import {
-  ARCHIVED_PROJECTS,
   PROJECT_CATEGORIES,
   PROJECTS,
   type Project,
@@ -17,7 +15,6 @@ interface ProjectsProps {
 
 export function Projects({ onSelectProject }: ProjectsProps) {
   const [activeCategory, setActiveCategory] = useState<ProjectCategory>('All');
-  const [showArchive, setShowArchive] = useState(false);
 
   const filtered = useMemo(() => {
     if (activeCategory === 'All') return PROJECTS;
@@ -79,44 +76,6 @@ export function Projects({ onSelectProject }: ProjectsProps) {
             ))}
           </AnimatePresence>
         </motion.div>
-
-        <div className="archive-wrap">
-          <button
-            type="button"
-            className="archive-toggle"
-            aria-expanded={showArchive}
-            onClick={() => setShowArchive((v) => !v)}
-          >
-            <span>Archived &amp; earlier builds ({ARCHIVED_PROJECTS.length})</span>
-            {showArchive ? (
-              <ChevronUp size={15} aria-hidden="true" />
-            ) : (
-              <ChevronDown size={15} aria-hidden="true" />
-            )}
-          </button>
-
-          <AnimatePresence>
-            {showArchive ? (
-              <motion.div
-                className="archive-list"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.22 }}
-              >
-                {ARCHIVED_PROJECTS.map((item) => (
-                  <article key={item.id} className="archive-item">
-                    <h3 className="archive-item__title">{item.title}</h3>
-                    <span className="archive-item__meta">
-                      {item.context} · {item.stack}
-                    </span>
-                    <p className="archive-item__desc">{item.description}</p>
-                  </article>
-                ))}
-              </motion.div>
-            ) : null}
-          </AnimatePresence>
-        </div>
       </div>
     </section>
   );

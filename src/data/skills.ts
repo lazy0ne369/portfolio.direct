@@ -82,6 +82,20 @@ export const SKILL_GROUPS: SkillGroup[] = [
     ],
   },
   {
+    title: 'AI Tools & Workflow',
+    items: [
+      { name: 'GitHub Copilot (Certified)', featured: true },
+      { name: 'Google Gemini', featured: true },
+      { name: 'ChatGPT' },
+      { name: 'Claude' },
+      { name: 'Cursor' },
+      { name: 'Prompt Engineering' },
+      { name: 'AI-Assisted Development' },
+      { name: 'LLM Prototyping' },
+      { name: 'Multi-Agent Orchestration' },
+    ],
+  },
+  {
     title: 'Platforms & Core CS',
     items: [
       { name: 'ServiceNow (CMDB, CSDM)' },
