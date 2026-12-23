@@ -1,0 +1,51 @@
+:root {
+  color-scheme: dark;
+
+  /* Core Obsidian × Champagne tokens */
+  --color-bg: #090a0b;
+  --color-bg-soft: #0d0f10;
+  --color-surface: #111315;
+  --color-card: #171a1c;
+  --color-elevated: #202426;
+
+  --color-text: #f1f0eb;
+  --color-text-muted: #a4a6a3;
+  --color-text-subtle: #737977;
+
+  --color-accent: #c49a65;
+  --color-accent-hover: #d4ad7c;
+  --color-accent-soft: #8e704b;
+  --color-sage: #a4b5a0;
+
+  --color-border: #292d2e;
+  --color-border-strong: #3a3f3f;
+  --color-overlay: rgba(0, 0, 0, 0.72);
+
+  /* Semantic tokens */
+  --color-success: #a4b5a0;
+  --color-warning: #d6ad72;
+  --color-error: #d17f78;
+  --color-info: #9eadb5;
+
+  /* Typography */
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Layout & Spacing */
+  --container-width: 1240px;
+  --page-gutter: clamp(20px, 4.5vw, 60px);
+  --nav-height: 72px;
+
+  /* Shape */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-card: 16px;
+  --radius-pill: 999px;
+
+  /* Elevation & Transitions */
+  --shadow-card: 0 12px 40px rgba(0, 0, 0, 0.22);
+  --shadow-modal: 0 28px 80px rgba(0, 0, 0, 0.56);
+  --transition-fast: 180ms ease;
+  --transition-base: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
