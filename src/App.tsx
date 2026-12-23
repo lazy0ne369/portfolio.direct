@@ -59,7 +59,7 @@ export default function App() {
       />
 
       <main>
-        <Hero onOpenResumes={() => setResumeOpen(true)} />
+        <Hero />
         <About />
         <Projects onSelectProject={setSelectedProject} />
         <Skills />

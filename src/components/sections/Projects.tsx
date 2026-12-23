@@ -25,7 +25,7 @@ export function Projects({ onSelectProject }: ProjectsProps) {
     <section id="projects" className="section">
       <div className="container">
         <SectionHeading
-          eyebrow="Selected work"
+          eyebrow="Shipped & building"
           title="Projects built around real constraints."
           description="Filter by domain or open any card for full engineering highlights, documented metrics, and deployment endpoints."
         />

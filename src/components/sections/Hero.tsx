@@ -1,17 +1,13 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowDownRight, FileText, Mail } from 'lucide-react';
+import { ArrowDownRight, Mail } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from '../ui/BrandIcons';
 import { PROFILE } from '../../data/profile';
 import { HeroSculpture } from '../ui/HeroSculpture';
 
-interface HeroProps {
-  onOpenResumes: () => void;
-}
-
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-export function Hero({ onOpenResumes }: HeroProps) {
+export function Hero() {
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -68,13 +64,9 @@ export function Hero({ onOpenResumes }: HeroProps) {
             transition={{ duration: 0.55, delay: 0.22, ease: EASE }}
           >
             <a href="#projects" className="btn btn--primary">
-              Selected Work
+              See What I&apos;ve Built
               <ArrowDownRight size={16} aria-hidden="true" />
             </a>
-            <button type="button" className="btn btn--secondary" onClick={onOpenResumes}>
-              <FileText size={15} aria-hidden="true" />
-              Resumes (6 Roles)
-            </button>
           </motion.div>
 
           <motion.div
